@@ -7,6 +7,7 @@ the first web version, whose page is still at /classic.
 from __future__ import annotations
 
 import base64
+import mimetypes
 import socket
 import sys
 import time
@@ -38,6 +39,10 @@ from src.mapping.urdu_grade2 import load_grade2
 from src.recognition.braille_recognition import UrduBrailleRecognizer
 from src.tts.urdu_tts import UrduTTSEngine
 from src.utils.helpers import draw_braille_annotations
+
+# Windows can have .js registered as plain text, which browsers refuse to run.
+for ext, mime in ((".js", "text/javascript"), (".css", "text/css"), (".svg", "image/svg+xml"), (".woff2", "font/woff2"), (".mp3", "audio/mpeg")):
+    mimetypes.add_type(mime, ext)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 APP_DIR = PROJECT_ROOT / "app" / "www"
