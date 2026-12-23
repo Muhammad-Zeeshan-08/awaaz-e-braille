@@ -193,3 +193,43 @@ button:active:not(:disabled) { transform: scale(.97); }
 .flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); max-width: 460px; width: 100%; margin: 0 auto; gap: 10px; } @media (max-width: 480px) { .flip-grid { grid-template-columns: repeat(4, 1fr); } } .flip-card { height: 118px; border-radius: 18px; background: var(--card-2); border: 2px solid var(--line-2); display: grid; place-items: center; } .flip-face { display: none; } .flip-face .urdu { font-size: 2.4rem; } .flip-back { font: 800 1.3rem Jakarta, sans-serif; color: var(--text-2); } .flip-card.up { background: var(--card); border-color: var(--accent); } .flip-card.up .flip-back { display: none; } .flip-card.up .flip-face { display: block; } .flip-card.matched { background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
 .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; } .badge { display: flex; flex-direction: column; align-items: center; text-align: center; } .badge-face { font-size: 2.2rem; line-height: 1.3; opacity: .45; } .badge.got .badge-face { opacity: 1; }
 
+/* Wide screens (web): the menu stands at the side and the page uses the width. */
+@media (min-width: 960px) {
+  :root { --tabs: 0px; --rail: 116px; }
+  .shell { max-width: none; margin: 0; padding: 18px 40px 48px; padding-inline-start: calc(var(--rail) + 40px); }
+  .shell > * { max-width: 1240px; margin-inline: auto; }
+  .tabbar { inset-block: 0; inset-inline: 0 auto; width: var(--rail); max-width: none; margin: 0; flex-direction: column; justify-content: center; gap: 14px; padding: 16px 12px; border-top: 0; border-inline-end: 1px solid var(--line-2); }
+  .tab { flex: 0 0 92px; max-width: none; } .tab:hover:not(.active) { background: var(--card); color: var(--text); }
+  .topbar, .topbar:has(#backBtn:not(.hidden)) { margin: 0 auto 18px; padding: 8px 0 14px; border-bottom: 1px solid var(--line); }
+  .topbar:has(#backBtn:not(.hidden)) .brand :is(.brand-mark, .brand-text span) { display: block; }
+  .brand { gap: 18px; } .brand-mark { width: 112px; } .brand-text h1 { font-size: 1.55rem; }
+  .icon-btn, .ghost-btn, .tool, .chip, .tile, .game, .lesson, .chart-tile, .capture, .h-item, .quiz-opt { transition: border-color .15s, transform .15s, box-shadow .15s; }
+  :is(.icon-btn, .ghost-btn, .tool, .chip, .tile, .game, .lesson, .chart-tile, .h-item, .quiz-opt:not(:disabled), .capture:not(.primary)):hover { border-color: var(--accent); }
+  :is(.tile, .game, .capture, .chart-tile, .lesson):hover { transform: translateY(-2px); }
+
+  #scanStart { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); grid-template-rows: auto auto auto auto 1fr auto; gap: 18px 24px; align-items: start; }
+  #scanStart .hero { grid-column: 1 / -1; } .hero-title { font-size: 2.4rem; } .hero-sub { max-width: none; font-size: 1.1rem; } .hero-cells { grid-template-columns: repeat(4, auto); gap: 6px 26px; }
+  #cameraBtn { grid-area: 2 / 1 / 6 / 2; min-height: 300px; height: 100%; } #cameraBtn svg { width: 60px; height: 60px; } #cameraBtn b { font-size: 1.9rem; }
+  #scanStart .capture-grid { grid-area: 6 / 1; gap: 18px; } #scanStart .capture-grid .capture { min-height: 88px; font-size: 1.1rem; }
+  #gradePick { grid-area: 2 / 2; } #scanStart > .switch { grid-area: 3 / 2; } #scanStart > .card { grid-column: 2; padding: 14px 20px; }
+  #scanStart > .card:nth-last-child(1) { grid-row: 5 / 7; align-self: stretch; }
+
+  .result-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; } .player { max-width: 760px; width: 100%; margin-inline: auto; }
+  #scanWork { max-width: 860px; margin-inline: auto; }
+  .tiles { grid-template-columns: repeat(4, 1fr); gap: 18px; } .tile { min-height: 172px; padding: 22px; } .tile:first-child { grid-column: span 2; background: var(--soft); } .tile-ico { width: 56px; height: 56px; } .tile-text b { font-size: 1.3rem; }
+  .continue { padding: 24px 28px; } .pstats { grid-template-columns: repeat(5, 1fr); } .badges { grid-template-columns: repeat(6, 1fr); }
+  .games { grid-template-columns: repeat(3, 1fr); gap: 18px; } .game { flex-direction: column; justify-content: center; text-align: center; padding: 34px 20px; } .game .tile-text { text-align: center; } .game-face { font-size: 4rem; }
+  .steps, .stage, .finish, .howto, #learnPane:has(.stage) .pane-head { max-width: 860px; width: 100%; margin-inline: auto; } .stage { padding: 26px 30px; } .quiz-options { max-width: none; grid-template-columns: repeat(4, 1fr); gap: 16px; } .quiz-opt { min-height: 124px; }
+  #learnPane:has(.pad-word) > * { max-width: 860px; width: 100%; margin-inline: auto; } .stage:has(.pad-word) { padding: 16px 30px; gap: 10px; } .stage:has(.pad-word) .pad-dot { width: 74px; height: 74px; } #learnPane:has(.pad-word) .howto { padding: 10px 16px; }
+  .flip-grid { max-width: 720px; gap: 16px; } .flip-card { height: 150px; }
+  .chart-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px; } .lesson-list { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .history-list:not(:has(.empty)) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .welcome { gap: 8px; } .wel-step { max-width: 520px; flex: 0 0 auto; } .wel-btn { flex: none; min-height: 104px; } .welcome .wordmark { font-size: 2.2rem; }
+  .toast { bottom: 32px; }
+}
+@media (min-width: 960px) { .flip-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1600px) and (min-height: 860px) {
+  html { font-size: 18px; } .shell > * { max-width: 1480px; }
+  #cameraBtn { min-height: 470px; } #scanStart .capture-grid .capture { min-height: 116px; }
+  .tile { min-height: 232px; justify-content: space-between; } .continue { padding: 34px 36px; } .game { min-height: 260px; } .flip-card { height: 210px; }
+}
