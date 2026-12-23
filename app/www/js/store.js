@@ -13,6 +13,8 @@ export const saveSettings = () => write("ab.settings", settings);
 // ---- learning progress: a Leitner box (0..5) for every sign -------------
 const DAY = 864e5, GAPS = [0, 0, 1, 3, 7, 14];
 export const progress = read("ab.progress", { signs: {}, lessons: {}, days: [], right: 0, asked: 0, points: 0, best: 0, games: 0 });
+// Up to version 1.1 every quiz began with 20 points as a gift.
+if (!progress.zero) { progress.best = Math.max(0, progress.best - 20); progress.zero = true; }
 export const saveProgress = () => write("ab.progress", progress);
 export function resetProgress() { Object.assign(progress, { signs: {}, lessons: {}, days: [], right: 0, asked: 0, points: 0, best: 0, games: 0 }); saveProgress(); }
 export function addPoints(n) { progress.points = Math.max(0, progress.points + n); saveProgress(); }

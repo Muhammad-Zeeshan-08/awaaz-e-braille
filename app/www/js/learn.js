@@ -88,17 +88,16 @@ export function finish(title, line, missed, ...buttons) {
 }
 const signButton = (ch) => { const it = item(ch) || WORD_ITEMS.find((w) => w.ch === ch); return el("button.chip", { onclick: () => openLetter(it) }, el("span.urdu", { text: ch, "aria-label": it.name })); };
 
-const START = 20;                                 // so that even a first mistake shows on the counter
 /** Runs lesson/quiz steps in order; missed questions of a lesson come back at the end. */
 export function runSteps(title, steps, { intro = [], done, score = false }) {
-    const missed = []; let at = 0, right = 0, asked = 0, alive = true, row = 0, points = START;
+    const missed = []; let at = 0, right = 0, asked = 0, alive = true, row = 0, points = 0;
     const bar = el("i"), count = el("span.count"), stage = el("div.card.stage", { "aria-live": "off" });
-    const tally = el("b", { text: START }), jump = el("span.jump", { "aria-hidden": "true" });
+    const tally = el("b", { text: 0 }), jump = el("span.jump", { "aria-hidden": "true" });
     page(title, el("div.steps", {}, el("span.meter", { "aria-hidden": "true" }, bar), count, score ? el("span.points", { "aria-label": t("q.points") }, "★ ", tally, jump) : null), stage);
     onLeave = () => { alive = false; };
     const next = () => {
         if (!alive) return;
-        if (at >= steps.length) { onLeave = null; if (score) addPoints(points - START); done(missed, right, asked, points); return; }
+        if (at >= steps.length) { onLeave = null; if (score) addPoints(points); done(missed, right, asked, points); return; }
         const s = steps[at++], here = at;
         bar.style.width = `${(100 * (at - 1)) / steps.length}%`;
         count.textContent = t("learn.step", { a: Math.min(at, steps.length), b: steps.length });
@@ -112,7 +111,7 @@ export function runSteps(title, steps, { intro = [], done, score = false }) {
             row = ok ? row + 1 : 0;
             const gain = Math.max(-points, pointsFor(ok, hinted, row));
             points += gain; tally.textContent = points;
-            jump.textContent = (gain > 0 ? "+" : "−") + Math.abs(gain);
+            jump.textContent = gain ? (gain > 0 ? "+" : "−") + Math.abs(gain) : "0";       // never below nothing
             jump.className = "jump"; void jump.offsetWidth; jump.className = "jump " + (gain > 0 ? "up" : "down");
             return settings.guide && gain ? { k: "say.pt." + gain } : null;
         };
@@ -416,8 +415,10 @@ async function reportPicture([title, ...rows]) {
     const text = (s, x, y, size, color, align = ur ? "right" : "left") => { g.font = `600 ${size}px Jakarta, Gulzar, sans-serif`; if (ur) g.font = `${size}px Gulzar, Jakarta, serif`; g.fillStyle = color; g.textAlign = align; g.direction = ur ? "rtl" : "ltr"; g.fillText(s, x, y); };
     const near = ur ? W - 70 : 70, far = ur ? 70 : W - 70;
     g.fillStyle = "#fffdf8"; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#0f766e"; g.fillRect(0, 0, W, 170);
-    text(title, W / 2, 108, 40, "#ffffff", "center");
+    g.fillStyle = "#0b1020"; g.fillRect(0, 0, W, 170);
+    const logo = new Image(); logo.src = "icons/icon.svg"; await logo.decode();
+    g.drawImage(logo, ur ? W - 190 : 20, 0, 170, 170);
+    text(title, W / 2, 104, 40, "#ffffff", "center");
     rows.forEach((r, i) => {
         const at = r.indexOf(": "), y = 262 + i * 92;
         text(r.slice(0, at), near, y, 36, "#334155"); text(r.slice(at + 2), far, y, 38, "#0f766e", ur ? "left" : "right");
