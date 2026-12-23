@@ -117,6 +117,7 @@ export const STR = {
     "set.privacy": ["آپ کی تصویریں اسی فون میں رہتی ہیں۔ نہ اکاؤنٹ، نہ اشتہار، نہ انٹرنیٹ۔", "Your photos stay on this phone. No account, no ads, no internet."],
     "set.about": ["اردو بریل پڑھنے اور سیکھنے کے لیے مفت ایپ", "A free app to read and learn Urdu Braille"],
 
+    "wel.hear": ["آواز سے سنیں", "Hear this screen"], "say.wel.lang": ["خوش آمدید۔ اردو کے لیے اوپر والا بٹن دبائیں۔", "For English press the lower button."],
     "wel.hi": ["خوش آمدید", "Welcome"], "wel.start": ["شروع کریں", "Start"], "wel.change": ["زبان یا استعمال کرنے والا بدلیں", "Change language or user"], "wel.lang": ["زبان چنیں · Choose a language", "زبان چنیں · Choose a language"],
     "wel.who": ["ایپ کون استعمال کرے گا؟", "Who will use the app?"],
     "wel.blind": ["نابینا یا کم نظر", "Blind or low vision"], "wel.blind.sub": ["آواز سے رہنمائی اور نمایاں رنگ", "Voice guide and bold colours"],
@@ -148,6 +149,11 @@ export function setLang(l) {
 }
 export function translate(root) {
     for (const el of root.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+    // The name in the colours of the logo: its last part is the green-blue one.
+    for (const el of root.querySelectorAll("[data-name]")) {
+        const [, first, last] = /^(.*[-\s])(.+)$/.exec(t("app.name")), i = document.createElement("i");
+        i.textContent = last; el.replaceChildren(first, i);
+    }
     for (const el of root.querySelectorAll("[data-tl]")) { el.setAttribute("aria-label", t(el.dataset.tl)); el.title = t(el.dataset.tl); }
     for (const el of root.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
 }

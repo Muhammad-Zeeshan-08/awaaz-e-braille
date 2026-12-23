@@ -6,6 +6,9 @@ import { device, native } from "./platform.js";
 import { settings } from "./store.js";
 
 let index = {}, turn = 0, stopCurrent = null, resumeCtx = null;
+let ready = Promise.resolve();
+/** Speech waits for this; the screen does not. */
+export const speakAfter = (p) => { ready = p; };
 export async function loadClips() { try { index = await (await fetch("audio/index.json")).json(); } catch { index = {}; } }
 
 // A phone's speaker sleeps between sounds and swallows the first moment of the
@@ -94,6 +97,8 @@ export function stop() { turn++; const s = stopCurrent; stopCurrent = null; if (
 export async function say(...parts) {
     stop();
     const mine = turn;
+    await ready;
+    if (mine !== turn) return false;
     for (const p of parts.flat()) {
         if (!p) continue;
         const part = typeof p === "string" ? { text: p, lang: "ur" } : p.k ? { text: t(p.k), lang: getLang() } : p;

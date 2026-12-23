@@ -6,7 +6,7 @@ import { getLang, setLang, t } from "./i18n.js";
 import { learnIsHome, renderHome, toHome } from "./learn.js";
 import { device, native, readDevice, vibrate } from "./platform.js";
 import { initScan, relabelScan, stopPlay } from "./scan.js";
-import { canSpeakUrdu, deviceHasPhoneVoice, guide, loadClips, say, setSpelling, stop } from "./speech.js";
+import { canSpeakUrdu, deviceHasPhoneVoice, guide, loadClips, say, setSpelling, speakAfter, stop } from "./speech.js";
 import { resetProgress, saveSettings, settings } from "./store.js";
 import { $, $$, ask, cellEl, el, goBack, hasLayer, onLayers, openDialog, radio, toast } from "./ui.js";
 
@@ -61,7 +61,13 @@ function welcome(quiet) {
     const d = $("welcome");
     const close = openDialog(d, () => { if (!settings.welcomed) { settings.welcomed = true; saveSettings(); } });
     const step = (n) => { ["welHome", "welLang", "welWho"].forEach((id, i) => $(id).classList.toggle("hidden", i !== n)); $(["welStart", "welUr", "welBlind"][n]).focus(); };
-    const who = () => { step(2); say({ k: "say.wel.who" }).catch(() => {}); };
+    // The language is asked in both languages, so nobody has to see the screen to choose.
+    const lines = [() => say({ k: "say.wel.back" }), () => say({ text: "خوش آمدید۔ اردو کے لیے اوپر والا بٹن دبائیں۔", lang: "ur" }, { text: "For English press the lower button.", lang: "en" }), () => say({ k: "say.wel.who" })];
+    let at = 0;
+    const speak = () => lines[at]().catch(() => {});
+    const go = (n) => { at = n; step(n); speak(); };
+    const who = () => go(2);
+    $("welHear").onclick = speak; $("welHear").classList.toggle("hidden", !!native);      // only browsers hold the voice back
     $("welUr").onclick = () => { changeLang("ur"); who(); };
     $("welEn").onclick = () => { changeLang("en"); who(); };
     const finish = (blind) => {
@@ -71,14 +77,23 @@ function welcome(quiet) {
     };
     $("welBlind").onclick = () => finish(true);
     $("welSighted").onclick = () => finish(false);
-    $("welBack").onclick = () => { stop(); step(1); };
+    $("welBack").onclick = () => go(1);
     $("welStart").onclick = () => { vibrate(20); close(); stop(); $("cameraBtn").focus({ preventScroll: true }); };
     $("welLearn").onclick = () => { vibrate(20); close(); showTab("learn"); };
-    $("welChange").onclick = () => { stop(); step(1); };
-    if (settings.welcomed) { step(0); if (!quiet) guide({ k: "say.wel.back" }); return; }
-    step(1);
-    // Spoken in both languages, so nobody has to see the screen to choose.
-    say("خوش آمدید", { text: "اردو کے لیے اوپر والا بٹن دبائیں۔", lang: "ur" }, { text: "For English press the lower button.", lang: "en" }).catch(() => {});
+    $("welChange").onclick = () => go(1);
+    if (settings.welcomed) step(0); else { at = 1; step(1); }
+    const wanted = !settings.welcomed || (settings.guide && !quiet);
+    if (!wanted) return;
+    if (native || !navigator.userActivation || navigator.userActivation.hasBeenActive) { speak(); return; }
+    // Browsers keep a page silent until it is touched or a key is pressed: try now, and again then.
+    speak();
+    const first = (e) => {
+        if (e.type === "keydown" && ["Enter", " ", "Escape"].includes(e.key)) return off();      // these press a button, which speaks for itself
+        off();
+        if (!d.classList.contains("hidden") && !(e.target.closest && e.target.closest("button"))) speak();
+    };
+    const off = () => ["pointerup", "keydown"].forEach((k) => document.removeEventListener(k, first, true));
+    ["pointerup", "keydown"].forEach((k) => document.addEventListener(k, first, true));
 }
 function hero() {
     const word = [..."آواز"].map((c) => LETTERS.find((l) => l.ch === c));
@@ -107,8 +122,8 @@ initHistory(() => showTab("scan"), () => showTab("history"));
 $$(".tab").forEach((b) => { b.onclick = () => { vibrate(8); showTab(b.dataset.view); }; });
 $("settingsBtn").onclick = openSettings;
 renderHome();
-await Promise.all([loadClips(), readDevice()]);
-document.body.dataset.ready = "1";
+speakAfter(Promise.all([loadClips(), readDevice()]));
 welcome();
+document.body.dataset.ready = "1";
 setTimeout(warmUp, 300);
 if (!native && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

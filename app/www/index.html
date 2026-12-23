@@ -1,24 +1,44 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="ur" dir="rtl" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>آوازِ بریل</title>
+<meta name="google" content="notranslate">
 <meta name="description" content="Reads embossed Urdu Braille aloud and teaches it. Works offline.">
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/gulzar.woff2" as="font" type="font/woff2" crossorigin>
+<script>try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("ab.settings") || "{}").theme || "night"; } catch { /* default colours */ }</script>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/content.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/platform.js">
+<link rel="modulepreload" href="js/speech.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/guide.js">
+<link rel="modulepreload" href="js/camera.js">
+<link rel="modulepreload" href="js/scan.js">
+<link rel="modulepreload" href="js/learn.js">
+<link rel="modulepreload" href="js/games.js">
+<link rel="modulepreload" href="js/history.js">
+<link rel="modulepreload" href="js/engine/client.js">
+<link rel="modulepreload" href="js/engine/braille-data.js">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 342 168"><path d="M4 40V4h36M160 4h36v36M196 128v36h-36M40 164H4v-36" fill="none" stroke="var(--logo-1,#4fd1a5)" stroke-width="8"/><g fill="var(--logo-0,#f1f4ff)"><circle cx="68" cy="40" r="20"/><circle cx="68" cy="128" r="20"/><circle cx="132" cy="84" r="20"/></g><g fill="var(--logo-1,#4fd1a5)"><circle cx="68" cy="84" r="20"/><circle cx="132" cy="40" r="20"/></g><circle cx="132" cy="128" r="20" fill="var(--logo-2,#4db8e8)"/><path d="M230 65v38M252 44v80M274 24v120M296 48v72M317 70v28M337 80v8" fill="none" stroke="var(--logo-1,#4fd1a5)" stroke-width="10" stroke-linecap="round"/></symbol></svg>
+<!-- Covers the page until the app is ready, so empty buttons never show. -->
+<div id="splash" class="splash" aria-hidden="true"><svg class="logo " aria-hidden="true" viewBox="0 0 342 168"><use href="#logo"/></svg><b class="wordmark" lang="en" dir="ltr">Awaaz-e-<i>Braille</i></b><b class="wordmark" lang="ur" dir="rtl">آوازِ <i>بریل</i></b></div>
 <div id="app" class="shell">
   <header class="topbar">
     <button id="backBtn" class="back-btn hidden"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button>
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="brand-text"><h1 data-t="app.name"></h1><span data-t="app.tag"></span></div>
+      <svg class="logo brand-mark" aria-hidden="true" viewBox="0 0 342 168"><use href="#logo"/></svg>
+      <div class="brand-text"><h1 class="wordmark" data-name></h1><span data-t="app.tag"></span></div>
     </div>
     <button id="settingsBtn" class="icon-btn" data-tl="settings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
   </header>
@@ -120,12 +140,13 @@
   <label class="switch"><span data-t="set.vibrate"></span><input type="checkbox" id="set-vibrate" role="switch"><i aria-hidden="true"></i></label>
   <label class="switch"><span data-t="set.sounds"></span><input type="checkbox" id="set-sounds" role="switch"><i aria-hidden="true"></i></label>
   <button id="resetBtn" class="ghost-btn danger" data-t="set.reset"></button>
-  <p class="hint" data-t="set.privacy"></p><p class="hint"><span data-t="set.about"></span> · 1.1</p>
+  <p class="hint" data-t="set.privacy"></p><p class="hint"><span data-t="set.about"></span> · 1.2</p>
 </div></div>
 
 <div id="welcome" class="full welcome hidden" data-dialog role="dialog" aria-modal="true" data-tl="wel.hi">
-  <div class="wel-logo" aria-hidden="true"><img src="icons/icon.svg" alt="" width="96" height="96"></div><h2 data-t="app.name"></h2>
+  <svg class="logo wel-logo" aria-hidden="true" viewBox="0 0 342 168"><use href="#logo"/></svg><h2 class="wordmark" data-name></h2>
   <p class="wel-tag" data-t="app.tag"></p>
+  <button id="welHear" class="ghost-btn"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="wel.hear"></span></button>
   <div id="welHome" class="wel-step hidden"><button id="welStart" class="wel-btn"><b data-t="wel.start"></b><small data-t="hero.title"></small></button><button id="welLearn" class="wel-btn alt"><b data-t="learn.title"></b><small data-t="learn.lessons.sub"></small></button><button id="welChange" class="ghost-btn" data-t="wel.change"></button></div>
   <div id="welLang" class="wel-step"><p data-t="wel.lang"></p><button id="welUr" class="wel-btn" lang="ur"><b>اردو</b></button><button id="welEn" class="wel-btn alt" lang="en"><b>English</b></button></div>
   <div id="welWho" class="wel-step hidden"><p data-t="wel.who"></p><button id="welBlind" class="wel-btn"><b data-t="wel.blind"></b><small data-t="wel.blind.sub"></small></button><button id="welSighted" class="wel-btn alt"><b data-t="wel.sighted"></b><small data-t="wel.sighted.sub"></small></button><button id="welBack" class="ghost-btn"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button></div>
