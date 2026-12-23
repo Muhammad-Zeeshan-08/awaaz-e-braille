@@ -1,5 +1,5 @@
 // Web version only: keeps the whole app on the device so it opens offline.
-const CACHE = "awaaz-e-braille-2";
+const CACHE = "awaaz-e-braille-3";
 const CORE = ["./", "css/styles.css", "fonts/gulzar.woff2", "fonts/jakarta.woff2", "manifest.json", "icons/icon.svg", "icons/icon-192.png", "audio/index.json",
     "samples/alphabet.jpg", "samples/title.jpg", "samples/grade2.jpg",
     ...["main", "i18n", "content", "store", "platform", "speech", "ui", "guide", "camera", "scan", "learn", "games", "history"].map((f) => `js/${f}.js`),

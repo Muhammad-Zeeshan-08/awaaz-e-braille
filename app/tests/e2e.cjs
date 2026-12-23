@@ -54,6 +54,27 @@ const server = http.createServer((q, r) => { const f = path.join(WWW, decodeURIC
             await p.click("#settingsBtn"); await p.click("#settingsClose"); assert(await p.isHidden("#settingsDialog"));
             await p.reload(); await p.waitForSelector("body[data-ready]"); assert(await p.isVisible("#welStart")); await p.shot("21-start"); await p.click("#welStart"); assert(await p.isVisible(".tiles") || await p.isVisible("#cameraBtn"));
         }),
+        run("nothing empty shows while the app loads", {}, async (p, c) => {
+            const q = await c.newPage(); let let_go; const held = new Promise((r) => { let_go = r; });
+            await q.route("**/js/main.js", async (r) => { await held; await r.continue(); });
+            await q.goto(url, { waitUntil: "commit" }); await q.waitForSelector("#splash"); await q.waitForTimeout(300);
+            assert(await q.isVisible("#splash .logo")); assert(!(await q.isVisible("#cameraBtn"))); if (shots) await q.screenshot({ path: `${shots}/29-splash.png` });
+            let_go(); await q.waitForSelector("body[data-ready]"); assert(!(await q.isVisible("#splash"))); assert(await q.isVisible("#welUr"));
+        }),
+        run("the start screens speak, after the first touch when the browser insists", {}, async (p, c) => {
+            const q = await c.newPage(); await q.addInitScript(() => { window.heard = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.heard.push(decodeURI(this.src).split("/").pop()); return play.call(this); }; });
+            await q.goto(url); await q.waitForSelector("body[data-ready]"); assert((await q.evaluate(() => new Promise((r) => setTimeout(() => r(window.heard.length), 1200)))) <= 1, "one sentence, not letter by letter");
+            const clip = (text) => q.evaluate(async (t) => (await (await fetch("audio/index.json")).json())[t], text), spoken = (f) => q.waitForFunction((f) => window.heard.includes(f), f, { timeout: 8000 });
+            const lang = await clip("خوش آمدید۔ اردو کے لیے اوپر والا بٹن دبائیں۔"), who = await clip("آوازِ بریل میں خوش آمدید۔ اوپر والا بٹن نابینا یا کم نظر کے لیے ہے، نیچے والا والدین اور استاد کے لیے۔"); assert(lang && who, "recorded");
+            await q.click("#welHear"); await spoken(lang); await q.click("#welUr"); await spoken(who); await q.click("#welSighted");
+            await q.reload(); await q.waitForSelector("body[data-ready]"); await q.click("#welChange"); await spoken(lang);
+        }),
+        run("wide screens: menu at the side, nothing cut off", { viewport: { width: 1366, height: 768 }, isMobile: false, hasTouch: false }, async (p) => {
+            await enter(p); const at = async (s) => p.locator(s).first().boundingBox();
+            const menu = await at(".tabbar"); assert(menu.height > 700 && menu.x > 1200, "menu"); assert((await wide(p)) <= 0); const cam = await at("#cameraBtn"); assert(cam.x + cam.width <= menu.x); await p.shot("30-wide-home");
+            await p.click('[data-view="learn"]'); const last = await p.$$eval(".tile", (l) => l.map((e) => Math.round(e.getBoundingClientRect().top))); assert.equal(new Set(last).size, 2, "two full rows"); await p.shot("31-wide-learn");
+            await p.click(".tile >> nth=1"); await p.click(".stage .pill-btn"); await p.waitForTimeout(200); const o = await p.locator(".quiz-opt").last().boundingBox(); if (o) assert(o.y + o.height <= 768, "answers fit"); assert((await wide(p)) <= 0); await p.shot("32-wide-quiz");
+        }),
         run("a page can be turned by hand", {}, async (p) => {
             await enter(p); await p.click("#samples button:nth-child(1)"); await p.waitForSelector("#scanResult:not(.hidden)", { timeout: 20000 });
             const first = () => p.$eval("#textView", (e) => e.textContent.trim().replace(/\s+/g, " ").slice(0, 9)), was = await first();
@@ -66,7 +87,7 @@ const server = http.createServer((q, r) => { const f = path.join(WWW, decodeURIC
             const total = +(await p.textContent(".count")).match(/\d+/g).pop(); assert(total >= 8);
             for (let i = 0; i < total; i++) {
                 await p.waitForFunction((n) => document.querySelector(".count")?.textContent.startsWith(n + " "), String(i + 1), { timeout: 15000 });
-                const before = +(await p.textContent(".points b")), wrong = i % 2 === 0;
+                const before = +(await p.textContent(".points b")), wrong = i % 2 === 1; if (!i) assert.equal(before, 0, "points start at nothing");
                 if (await p.$(".quiz-options")) {
                     const good = await p.evaluate(async () => { const { LETTERS } = await import("/js/content.js"); const on = [...document.querySelectorAll(".stage .bcell")].map((c) => [...c.children].map((k, j) => k.classList.contains("on") ? j + 1 : 0).filter(Boolean).join()).join("|"); return LETTERS.find((l) => l.cells.map((c) => c.join()).join("|") === on).ch; });
                     await p.click(wrong ? `.quiz-opt:not([data-ch="${good}"])` : `.quiz-opt[data-ch="${good}"]`);
@@ -79,7 +100,7 @@ const server = http.createServer((q, r) => { const f = path.join(WWW, decodeURIC
                 (+(await p.textContent(".points b")) < before) ? down++ : up++;
                 if (i < 2) await p.shot("22-quiz-" + (wrong ? "wrong" : "right"));
             }
-            assert.deepEqual([up, down], [Math.floor(total / 2), Math.ceil(total / 2)]); await p.waitForSelector(".finish", { timeout: 15000 }); await p.shot("23-quiz-end");
+            assert.deepEqual([up, down], [Math.ceil(total / 2), Math.floor(total / 2)]); await p.waitForSelector(".finish", { timeout: 15000 }); await p.shot("23-quiz-end");
         }),
         run("a word question never names its letters", {}, async (p) => {
             await enter(p, "#welBlind");
@@ -89,11 +110,11 @@ const server = http.createServer((q, r) => { const f = path.join(WWW, decodeURIC
         run("games: first letter, build a word, pairs", {}, async (p) => {
             await enter(p); await p.click('[data-view="learn"]'); await p.click(".tile >> nth=2"); await p.waitForTimeout(150); await p.shot("24-games");
             await p.click(".game >> nth=0"); await p.waitForSelector(".quiz-opt"); await p.waitForTimeout(150); await p.shot("25-first"); assert((await wide(p)) <= 0);
-            const ch = await p.$eval(".picture-word", (e) => e.textContent[0]); await p.click(`.quiz-opt[data-ch="${ch}"]`); await p.waitForFunction(() => +document.querySelector(".points b").textContent > 20);
+            const ch = await p.$eval(".picture-word", (e) => e.textContent[0]); await p.click(`.quiz-opt[data-ch="${ch}"]`); await p.waitForFunction(() => +document.querySelector(".points b").textContent > 0);
             await p.click("#backBtn"); await p.click(".tile >> nth=2"); await p.click(".game >> nth=1"); await p.waitForSelector(".slot"); await p.shot("26-spell");
             const word = await p.$$eval(".slot", (l) => l.map((x) => x.textContent));
             for (const c of word) { const cells = await p.evaluate(async (c) => (await import("/js/content.js")).item(c).cells, c); for (const k of cells) for (const d of k) await p.click(`.pad-dot[data-dot="${d}"]`); }
-            await p.waitForFunction(() => +document.querySelector(".points b").textContent === 30);
+            await p.waitForFunction(() => +document.querySelector(".points b").textContent === 10);
             await p.click("#backBtn"); await p.click(".tile >> nth=2"); await p.click(".game >> nth=2"); await p.waitForSelector(".flip-card");
             const cards = await p.evaluate(async () => { const { LETTERS } = await import("/js/content.js"); return [...document.querySelectorAll(".flip-card")].map((c) => { const u = c.querySelector(".flip-face .urdu"); if (u) return u.textContent; const on = [...c.querySelector(".bcell").children].map((k, j) => k.classList.contains("on") ? j + 1 : 0).filter(Boolean).join(); return LETTERS.find((l) => l.cells.length === 1 && l.cells[0].join() === on).ch; }); });
             const pairs = [...new Set(cards)]; assert.equal(pairs.length, 4);
