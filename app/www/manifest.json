@@ -1,0 +1,11 @@
+{
+  "name": "آوازِ بریل · Awaaz-e-Braille", "short_name": "آوازِ بریل", "lang": "ur", "dir": "rtl",
+  "description": "Reads embossed Urdu Braille aloud and teaches it. Works offline.",
+  "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#0b1020", "theme_color": "#0b1020", "categories": ["education", "accessibility"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

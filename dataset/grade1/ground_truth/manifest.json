@@ -1,0 +1,15 @@
+{
+  "reference": "alphabet_sheet.txt",
+  "images": {
+    "G1_complete1.jpeg": {"lines": [1, 2, 3, 4]},
+    "G1_complete2.jpeg": {"lines": [1, 2, 3, 4]},
+    "G1_complete_dim.jpeg": {"lines": [1, 2, 3, 4]},
+    "G1_complete_eol.jpeg": {"lines": [1, 2, 3, 4]},
+    "G1_complete_Object.jpeg": {"lines": [1, 2, 3, 4], "note": "object covers part of line 1"},
+    "G1_complete_Object_wo_crop.jpeg": {"lines": [1, 2, 3, 4], "note": "object covers part of line 1; background visible"},
+    "G1_complete_flash&object_wo_crop.jpeg": {"lines": [1, 2, 3, 4], "note": "object covers part of line 1; background visible"},
+    "G1_complete_flash_wo_crop.jpeg": {"lines": [1, 2, 3, 4]},
+    "G1_complete_wo_crop.jpeg": {"lines": [1, 2, 3, 4], "note": "background visible"},
+    "G1_complete_shadow.jpeg": {"lines": [2, 3, 4]}
+  }
+}

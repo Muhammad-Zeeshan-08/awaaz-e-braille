@@ -1,0 +1,63 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+android {
+    namespace = "pk.awaazebraille.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "pk.awaazebraille.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode 2
+        versionName "1.1"
+        ndk {
+            // Phones only; the test emulator is built with -Pabis=x86_64
+            abiFilters(*((project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',')))
+        }
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        // Test builds use a key that is public in this repository, so each new
+        // test APK installs over the last one. For a real release set these four
+        // variables (GitHub: Settings > Secrets) to your own private key.
+        app {
+            def own = System.getenv('KEYSTORE_FILE')
+            storeFile file(own ?: 'test.keystore')
+            storePassword own ? System.getenv('KEYSTORE_PASSWORD') : 'awaaz-test'
+            keyAlias own ? System.getenv('KEY_ALIAS') : 'test'
+            keyPassword own ? System.getenv('KEY_PASSWORD') : 'awaaz-test'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.app
+        }
+        debug {
+            signingConfig signingConfigs.app
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging true   // smaller download, easier to send by WhatsApp or Bluetooth
+            excludes += ['**/libsherpa-onnx-c-api.so', '**/libsherpa-onnx-cxx-api.so']
+        }
+    }
+}
+
+dependencies {
+    implementation files('libs/sherpa-onnx.aar')   // downloaded by app/tools/get_voice.sh
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
+

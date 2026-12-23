@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آوازِ بریل</title>
+<meta name="description" content="Reads embossed Urdu Braille aloud and teaches it. Works offline.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/gulzar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app" class="shell">
+  <header class="topbar">
+    <button id="backBtn" class="back-btn hidden"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="brand-text"><h1 data-t="app.name"></h1><span data-t="app.tag"></span></div>
+    </div>
+    <button id="settingsBtn" class="icon-btn" data-tl="settings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  </header>
+
+  <main>
+    <section id="view-scan" class="view active" aria-label="Read" data-tl="nav.scan">
+      <div id="scanStart" class="stack">
+        <div class="hero"><div><h2 class="hero-title" data-t="hero.title"></h2><p class="hero-sub" data-t="hero.sub"></p></div><div id="heroCells" class="hero-cells" aria-hidden="true"></div></div>
+        <button id="cameraBtn" class="capture primary"><span class="capture-icon" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="capture-label"><b data-t="scan.camera"></b><small data-t="scan.camera.sub"></small></span></button>
+        <div class="capture-grid">
+          <button id="galleryBtn" class="capture"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span data-t="scan.gallery"></span></button>
+          <button id="phoneCamBtn" class="capture"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="12" cy="8" r="2.4"/></svg><span data-t="scan.phonecam"></span></button>
+        </div>
+        <input type="file" id="galleryInput" accept="image/*" hidden><input type="file" id="phoneCam" accept="image/*" capture="environment" hidden>
+        <div id="gradePick" class="segmented" role="radiogroup" data-tl="scan.grade">
+          <button class="seg" data-v="1"><span data-t="scan.g1"></span><small data-t="scan.g1.sub"></small></button>
+          <button class="seg" data-v="2"><span data-t="scan.g2"></span><small data-t="scan.g2.sub"></small></button>
+        </div>
+        <label class="switch"><span data-t="scan.autospeak"></span><input type="checkbox" id="autoSpeak" role="switch"><i aria-hidden="true"></i></label>
+        <div class="card"><h3 data-t="scan.samples"></h3><div id="samples" class="chip-row"></div></div>
+        <div class="card"><h3 data-t="scan.tips"></h3><ul class="tips"><li data-t="tip.light"></li><li data-t="tip.flat"></li><li data-t="tip.turn"></li></ul></div>
+      </div>
+
+      <div id="scanWork" class="stack hidden">
+        <h2 data-t="work.title"></h2>
+        <div class="scan-preview"><img id="workImg" alt=""><div class="laser"></div></div>
+        <p class="hint" data-t="work.slow"></p>
+        <button id="cancelWork" class="ghost-btn" data-t="cancel"></button>
+      </div>
+
+      <div id="scanResult" class="stack hidden">
+        <div class="row between"><button id="newScan" class="ghost-btn" data-t="res.new"></button><button id="turnBtn" class="ghost-btn" data-t="res.turn"></button></div><div id="stats" class="stats"></div>
+        <p id="doubt" class="notice hidden" data-t="res.guess"></p>
+        <div class="card player">
+          <div class="player-row">
+            <button id="prevLine" class="icon-btn" data-tl="res.prev"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button id="playBtn" class="play-btn"><svg id="playIcon" aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="m7 4 13 8-13 8z"/></svg><svg id="stopIcon" class="hidden" aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+            <button id="nextLine" class="icon-btn" data-tl="res.nextline"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="player-info"><span id="playLabel"></span><span id="playLine"></span></div>
+          <div class="meter" aria-hidden="true"><i id="playBar"></i></div>
+          <div id="speedPick" class="segmented small" role="radiogroup" data-tl="res.speed" dir="ltr"><button class="seg" data-v="0.6">0.6×</button><button class="seg" data-v="0.8">0.8×</button><button class="seg" data-v="1">1×</button><button class="seg" data-v="1.25">1.25×</button></div>
+        </div>
+        <div class="result-grid">
+          <div class="card">
+            <div class="card-head"><h3 id="textHead" tabindex="-1" data-t="res.text"></h3><button id="editBtn" class="ghost-btn small" data-t="res.edit"></button></div>
+            <div id="viewPick" class="segmented small" role="radiogroup" data-tl="res.view"><button class="seg" data-v="text" data-t="res.text"></button><button class="seg" data-v="braille" data-t="res.braille"></button></div>
+            <div id="textView" class="urdu-text" dir="rtl" lang="ur"></div>
+            <div id="brailleView" class="braille-lines hidden" dir="ltr"></div>
+            <div id="editView" class="hidden"><textarea id="editArea" class="edit-area" dir="rtl" lang="ur" rows="6" data-tl="res.edit"></textarea><div class="row"><button id="editSave" class="pill-btn" data-t="res.save"></button><button id="editCancel" class="ghost-btn" data-t="cancel"></button></div></div>
+            <p class="hint" data-t="res.taphint"></p>
+          </div>
+          <div class="stack">
+            <div id="inspector" class="card inspector hidden">
+              <div class="insp-main"><div id="inspCell" class="fixcell" dir="ltr"></div><div class="insp-info"><span id="inspChar" class="urdu insp-char" aria-hidden="true"></span><span id="inspInfo"></span><small id="inspPos"></small></div></div>
+              <div class="row"><button id="prevCell" class="icon-btn" data-tl="cell.prev" dir="ltr">←</button><button id="nextCell" class="icon-btn" data-tl="cell.next" dir="ltr">→</button><button id="inspHear" class="ghost-btn" data-t="listen"></button><button id="fixBtn" class="ghost-btn"></button></div>
+            </div>
+            <div class="card"><div class="card-head"><h3 data-t="res.photo"></h3><button id="zoomBtn" class="ghost-btn small" data-t="res.zoom"></button></div>
+              <div id="photoStage" class="photo-stage"></div>
+              <label class="switch"><span data-t="res.boxes"></span><input type="checkbox" id="showBoxes" role="switch" checked><i aria-hidden="true"></i></label></div>
+          </div>
+        </div>
+        <div class="action-row"><button id="copyBtn" class="tool" data-t="res.copy"></button><button id="shareBtn" class="tool" data-t="res.share"></button><button id="audioBtn" class="tool" data-t="res.audio"></button><button id="fileBtn" class="tool" data-t="res.txt"></button></div>
+      </div>
+    </section>
+
+    <section id="view-learn" class="view" data-tl="nav.learn"><div id="learnHome" class="stack"></div><div id="learnPane" class="stack hidden"></div></section>
+
+    <section id="view-history" class="view" data-tl="nav.history"><div class="stack">
+      <div class="row between"><h2 data-t="hist.title"></h2><button id="histClear" class="ghost-btn danger" data-t="hist.clear"></button></div>
+      <input id="histSearch" class="search" type="search" data-tp="hist.search" data-tl="hist.search"><div id="histList" class="history-list"></div></div></section>
+  </main>
+
+  <nav class="tabbar" data-tl="nav.main">
+    <button class="tab active" data-view="scan" aria-current="page"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><g fill="currentColor" stroke="none"><circle cx="9" cy="8.5" r="1.5"/><circle cx="9" cy="12.5" r="1.5"/><circle cx="15" cy="8.5" r="1.5"/><circle cx="15" cy="16" r="1.5"/></g></svg><span data-t="nav.scan"></span></button>
+    <button class="tab" data-view="learn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span data-t="nav.learn"></span></button>
+    <button class="tab" data-view="history"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="nav.history"></span></button>
+  </nav>
+</div>
+
+<div id="camera" class="full camera hidden" data-dialog role="dialog" aria-modal="true" data-tl="cam.title">
+  <video id="camVideo" playsinline muted aria-hidden="true"></video><div class="frame" aria-hidden="true"></div>
+  <div class="cam-top"><button id="camClose" class="cam-btn"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button><button id="camTorch" class="cam-btn hidden" data-t="cam.torch"></button><button id="camAuto" class="cam-btn" data-t="cam.auto"></button></div>
+  <div class="cam-bottom"><div id="camResult" class="cam-result hidden" aria-live="polite"></div><p id="camHint" class="cam-hint"></p><p id="camTip" class="cam-tip hidden"></p><button id="camShoot" class="shoot" data-tl="cam.shoot" autofocus><i></i></button></div>
+</div>
+
+<div id="zoomDialog" class="full zoom hidden" data-dialog role="dialog" aria-modal="true" data-tl="res.photo"><div class="row between pad8"><button id="zoomClose" class="back-btn"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button><div class="row" dir="ltr"><button id="zoomOut" class="icon-btn" data-tl="zoom.out">−</button><span id="zoomLevel"></span><button id="zoomIn" class="icon-btn" data-tl="zoom.in">+</button></div></div><div class="zoom-scroller" dir="ltr"><div id="zoomStage" class="photo-stage"></div></div></div>
+
+<div id="letterDialog" class="modal hidden" data-dialog role="dialog" aria-modal="true" data-tl="learn.chart"><div class="sheet"><div class="row"><button id="letterClose" class="back-btn"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button></div><div id="letterBody" class="letter-detail"></div><div class="row"><button id="letterHear" class="pill-btn" data-t="listen"></button><button id="letterTry" class="ghost-btn" data-t="chart.try"></button></div></div></div>
+
+<div id="settingsDialog" class="modal hidden" data-dialog role="dialog" aria-modal="true" data-tl="settings"><div class="sheet settings">
+  <div class="sheet-head"><button id="settingsClose" class="back-btn"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button><h2 data-t="settings"></h2></div>
+  <div class="field"><span data-t="set.lang"></span><div id="langPick" class="segmented" role="radiogroup" data-tl="set.lang"><button class="seg" data-v="ur" lang="ur">اردو</button><button class="seg" data-v="en" lang="en">English</button></div></div>
+  <label class="switch"><span><b data-t="set.guide"></b><small data-t="set.guide.sub"></small></span><input type="checkbox" id="set-guide" role="switch"><i aria-hidden="true"></i></label>
+  <div class="field" id="voiceRow"><span data-t="set.voice"></span><div id="voicePick" class="segmented" role="radiogroup" data-tl="set.voice"><button class="seg" data-v="auto" data-t="set.voice.auto"></button><button class="seg" data-v="builtin" data-t="set.voice.builtin"></button><button class="seg" data-v="phone" data-t="set.voice.phone"></button></div></div>
+  <div class="row"><button id="voiceTest" class="ghost-btn" data-t="set.voice.test"></button><button id="voiceGet" class="ghost-btn hidden" data-t="set.voice.get"></button></div><p id="voiceNote" class="hint"></p>
+  <div class="field"><span data-t="set.theme"></span><div id="themePick" class="themes" role="radiogroup" data-tl="set.theme"></div></div>
+  <label class="field"><span data-t="set.size"></span><input type="range" id="set-size" min="24" max="60" step="4"></label>
+  <label class="switch"><span data-t="set.vibrate"></span><input type="checkbox" id="set-vibrate" role="switch"><i aria-hidden="true"></i></label>
+  <label class="switch"><span data-t="set.sounds"></span><input type="checkbox" id="set-sounds" role="switch"><i aria-hidden="true"></i></label>
+  <button id="resetBtn" class="ghost-btn danger" data-t="set.reset"></button>
+  <p class="hint" data-t="set.privacy"></p><p class="hint"><span data-t="set.about"></span> · 1.1</p>
+</div></div>
+
+<div id="welcome" class="full welcome hidden" data-dialog role="dialog" aria-modal="true" data-tl="wel.hi">
+  <div class="wel-logo" aria-hidden="true"><img src="icons/icon.svg" alt="" width="96" height="96"></div><h2 data-t="app.name"></h2>
+  <p class="wel-tag" data-t="app.tag"></p>
+  <div id="welHome" class="wel-step hidden"><button id="welStart" class="wel-btn"><b data-t="wel.start"></b><small data-t="hero.title"></small></button><button id="welLearn" class="wel-btn alt"><b data-t="learn.title"></b><small data-t="learn.lessons.sub"></small></button><button id="welChange" class="ghost-btn" data-t="wel.change"></button></div>
+  <div id="welLang" class="wel-step"><p data-t="wel.lang"></p><button id="welUr" class="wel-btn" lang="ur"><b>اردو</b></button><button id="welEn" class="wel-btn alt" lang="en"><b>English</b></button></div>
+  <div id="welWho" class="wel-step hidden"><p data-t="wel.who"></p><button id="welBlind" class="wel-btn"><b data-t="wel.blind"></b><small data-t="wel.blind.sub"></small></button><button id="welSighted" class="wel-btn alt"><b data-t="wel.sighted"></b><small data-t="wel.sighted.sub"></small></button><button id="welBack" class="ghost-btn"><svg class="flip" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span data-t="back"></span></button></div>
+</div>
+
+<div id="askDialog" class="modal hidden" data-dialog role="alertdialog" aria-modal="true" aria-labelledby="askText"><div class="sheet"><p id="askText" class="ask"></p><div class="row"><button id="askNo" class="pill-btn" data-t="no" autofocus></button><button id="askYes" class="ghost-btn danger" data-t="yes"></button></div></div></div>
+
+<div id="toast" class="toast hidden" aria-hidden="true"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "reference": "title_page.txt",
+  "braille_grade": 1,
+  "images": {
+    "grade2_nbf_clear.jpeg": {
+      "lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "grade2_nbf_front_cropped.jpeg": {
+      "lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "note": "soft, low-resolution photo"
+    },
+    "grade2_nbf_front_tilt.jpeg": {
+      "lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "note": "page turned about 140 degrees; only the phone app straightens photos",
+      "app_only": true
+    },
+    "grade2_nbf_clear_full.jpeg": {
+      "lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "note": "decorative frame in view; only the phone app removes it",
+      "app_only": true
+    }
+  },
+  "unverified": [
+    "Spellings follow the embossed cells where the user's spoken transcript cannot tell: ارطغرل (ط), ثمینہ (ث), بُک (pesh is embossed), فاونڈیشن (no ؤ), اسٹڈیم (no ی).",
+    "Phone numbers (lines 9-10) are as read from the sheet; the spoken transcript is garbled there.",
+    "Lone dot-6 cells before ت in مرتب and before س in اسد are treated as silent marks (dot 6 is shadda/tashdid in the liblouis Urdu table).",
+    "The original nbf_title_page.jpg behind the earlier 98.3% figure is not in the project any more, so that number cannot be re-run."
+  ]
+}
