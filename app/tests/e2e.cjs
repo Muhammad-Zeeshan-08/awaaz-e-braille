@@ -69,6 +69,11 @@ const server = http.createServer((q, r) => { const f = path.join(WWW, decodeURIC
             await q.click("#welHear"); await spoken(lang); await q.click("#welUr"); await spoken(who); await q.click("#welSighted");
             await q.reload(); await q.waitForSelector("body[data-ready]"); await q.click("#welChange"); await spoken(lang);
         }),
+        run("the greeting starts by itself, and a touch does not repeat it", {}, async (p, c) => {
+            const q = await c.newPage(); await q.addInitScript(() => { window.heard = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.heard.push(this.src); return play.call(this); }; });
+            await q.goto(url); await q.waitForFunction(() => window.heard.length === 1, null, { timeout: 8000 }); await q.waitForTimeout(400);
+            await q.click(".wel-tag"); await q.waitForTimeout(800); assert.equal(await q.evaluate(() => window.heard.length), 1, "greeted once");
+        }),
         run("wide screens: menu at the side, nothing cut off", { viewport: { width: 1366, height: 768 }, isMobile: false, hasTouch: false }, async (p) => {
             await enter(p); const at = async (s) => p.locator(s).first().boundingBox();
             const menu = await at(".tabbar"); assert(menu.height > 700 && menu.x > 1200, "menu"); assert((await wide(p)) <= 0); const cam = await at("#cameraBtn"); assert(cam.x + cam.width <= menu.x); await p.shot("30-wide-home");

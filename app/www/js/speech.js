@@ -24,6 +24,9 @@ async function wake() {
     if (cold) await new Promise((r) => setTimeout(r, 250));
 }
 
+/** Tells the start screen that sound really came out, so it does not greet twice. */
+const began = () => document.dispatchEvent(new Event("voicebegan"));
+
 function playClip(file, rate) {
     return new Promise((done) => {
         const a = new Audio(file.startsWith("data:") ? file : "audio/" + file);
@@ -31,7 +34,7 @@ function playClip(file, rate) {
         const end = () => { heard = performance.now(); stopCurrent = null; done(); };
         a.onended = end; a.onerror = end;
         stopCurrent = () => { a.pause(); end(); };
-        a.play().catch(end);
+        a.play().then(began, end);
     });
 }
 const webVoice = (lang) => (window.speechSynthesis ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) : null);
@@ -43,7 +46,7 @@ function webSpeak(text, lang, rate) {
         u.lang = lang === "ur" ? "ur-PK" : "en-US"; u.rate = rate;
         const guard = setTimeout(done, 4000 + text.length * 160 / rate);   // some browsers never report the end
         const end = () => { clearTimeout(guard); stopCurrent = null; done(); };
-        u.onend = end; u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? end() : (clearTimeout(guard), fail(new Error(t("err.speech")))));
+        u.onstart = began; u.onend = end; u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? end() : (clearTimeout(guard), fail(new Error(t("err.speech")))));
         stopCurrent = () => { speechSynthesis.cancel(); end(); };
         speechSynthesis.speak(u);
     });

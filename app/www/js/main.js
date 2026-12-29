@@ -85,12 +85,15 @@ function welcome(quiet) {
     const wanted = !settings.welcomed || (settings.guide && !quiet);
     if (!wanted) return;
     if (native || !navigator.userActivation || navigator.userActivation.hasBeenActive) { speak(); return; }
-    // Browsers keep a page silent until it is touched or a key is pressed: try now, and again then.
+    // An installed web app may speak at once. A plain browser tab can stay silent until it is
+    // touched or a key is pressed: try now, and again then only if nothing was heard.
+    let heard = false;
+    document.addEventListener("voicebegan", () => { heard = true; }, { once: true });
     speak();
     const first = (e) => {
         if (e.type === "keydown" && ["Enter", " ", "Escape"].includes(e.key)) return off();      // these press a button, which speaks for itself
         off();
-        if (!d.classList.contains("hidden") && !(e.target.closest && e.target.closest("button"))) speak();
+        if (!heard && !d.classList.contains("hidden") && !(e.target.closest && e.target.closest("button"))) speak();
     };
     const off = () => ["pointerup", "keydown"].forEach((k) => document.removeEventListener(k, first, true));
     ["pointerup", "keydown"].forEach((k) => document.addEventListener(k, first, true));
